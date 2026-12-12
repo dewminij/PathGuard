@@ -55,6 +55,7 @@ builder.Services.AddScoped<CorrelationService>();
 builder.Services.AddScoped<IncidentService>(); //on 26/11/2026
 builder.Services.AddScoped<MitreMappingService>();
 builder.Services.AddScoped<AttackPathService>();
+builder.Services.AddScoped<RiskScoringService>();
 
 // Allow the React frontend to call the backend API
 builder.Services.AddCors(options =>
