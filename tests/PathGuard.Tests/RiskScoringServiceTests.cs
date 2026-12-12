@@ -152,6 +152,45 @@ public class RiskScoringServiceTests
     }
 
     [Fact]
+    public async Task CalculateRiskScoreAsync_ShouldPreserveHistory_WhenCalculatedMultipleTimes()
+    {
+        using var context = CreateInMemoryContext();
+
+        var incident = new Incident
+        {
+            Title = "Risk History Test",
+            Severity = "High",
+            Status = "Open"
+        };
+
+        context.Incidents.Add(incident);
+        await context.SaveChangesAsync();
+
+        var service = new RiskScoringService(context);
+
+        // First risk assessment.
+        var firstResult = await service.CalculateRiskScoreAsync(
+            incident.IncidentId);
+
+        // Second risk assessment.
+        var secondResult = await service.CalculateRiskScoreAsync(
+            incident.IncidentId);
+
+        // Both assessments should be retained.
+        Assert.NotEqual(
+            firstResult.RiskScoreId,
+            secondResult.RiskScoreId);
+
+        Assert.Equal(2, await context.RiskScores.CountAsync());
+
+        Assert.Equal(45m, firstResult.RiskScoreValue);
+        Assert.Equal(45m, secondResult.RiskScoreValue);
+        Assert.Equal("Medium", firstResult.RiskLevel);
+        Assert.Equal("P3", firstResult.Priority);
+    }
+
+
+    [Fact]
     public async Task CalculateRiskScoreAsync_ShouldThrow_WhenIncidentDoesNotExist()
     {
         using var context = CreateInMemoryContext();

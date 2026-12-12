@@ -1,4 +1,3 @@
-
 using backend.Data;
 using backend.Models;
 using Microsoft.EntityFrameworkCore;
@@ -9,13 +8,19 @@ public class IncidentService
 {
     private readonly PathGuardDbContext _context;
     private readonly CorrelationService _correlationService;
+    private readonly AttackPathService _attackPathService;
+    private readonly RiskScoringService _riskScoringService;
 
     public IncidentService(
-        PathGuardDbContext context,
-        CorrelationService correlationService)
+    PathGuardDbContext context,
+    CorrelationService correlationService,
+    AttackPathService attackPathService,
+    RiskScoringService riskScoringService)
     {
-        _context = context;
-        _correlationService = correlationService;
+    _context = context;
+    _correlationService = correlationService;
+    _attackPathService = attackPathService;
+    _riskScoringService = riskScoringService;
     }
 
     public async Task<Incident?> CreateOrUpdateIncidentAsync(
@@ -120,7 +125,18 @@ public class IncidentService
 
         incident.UpdatedAt = DateTime.UtcNow;
 
+        // Save incident and normalized-alert associations.
         await _context.SaveChangesAsync();
+
+        // Generate or refresh the incident attack path.
+        await _attackPathService.GenerateAttackPathAsync(
+            incident.IncidentId);
+
+        // Calculate and save the incident risk score.
+        await _riskScoringService.CalculateRiskScoreAsync(
+            incident.IncidentId);
+
+        // Commit all incident-processing operations.
         await transaction.CommitAsync();
 
         return incident;

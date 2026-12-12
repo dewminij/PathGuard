@@ -1,3 +1,4 @@
+// update to new version because this will check new normalized alerts and rebuild the attack path accordingly and delete previous attackpath
 using backend.Data;
 using backend.Models;
 using Microsoft.EntityFrameworkCore;
@@ -26,22 +27,17 @@ public class AttackPathService
                 $"Incident with ID {incidentId} was not found.");
         }
 
-        // Prevent duplicate attack paths on repeated requests.
-        var existingPaths = await _context.AttackPaths
-            .Where(p => p.IncidentId == incidentId)
-            .OrderBy(p => p.Sequence)
-            .ToListAsync();
-
-        if (existingPaths.Count > 0)
-        {
-            return existingPaths;
-        }
-
-        // Retrieve normalized alerts associated with this incident.
+        // Retrieve the latest normalized alerts.
         var alerts = await _context.NormalizedAlerts
             .Where(a => a.IncidentId == incidentId)
             .OrderBy(a => a.Timestamp)
             .ThenBy(a => a.NormalizedAlertId)
+            .ToListAsync();
+
+        // Retrieve previously generated attack paths.
+        var existingPaths = await _context.AttackPaths
+            .Where(p => p.IncidentId == incidentId)
+            .OrderBy(p => p.Sequence)
             .ToListAsync();
 
         var attackPaths = new List<AttackPath>();
@@ -50,23 +46,68 @@ public class AttackPathService
         {
             var currentAlert = alerts[i];
 
-            attackPaths.Add(new AttackPath
+            if (i < existingPaths.Count)
             {
-                IncidentId = incidentId,
-                AttackStage = currentAlert.Event,
-                MITRETechnique = currentAlert.MITRETechnique,
-                PreviousNode = i > 0
+                // Update an existing attack-path record.
+                var existingPath = existingPaths[i];
+
+                existingPath.AttackStage = currentAlert.Event;
+                existingPath.MITRETechnique =
+                    currentAlert.MITRETechnique;
+
+                existingPath.PreviousNode = i > 0
                     ? alerts[i - 1].Event
-                    : null,
-                NextNode = i < alerts.Count - 1
+                    : null;
+
+                existingPath.NextNode = i < alerts.Count - 1
                     ? alerts[i + 1].Event
-                    : null,
-                Sequence = i + 1,
-                ConfidenceScore = null
-            });
+                    : null;
+
+                existingPath.Sequence = i + 1;
+
+                attackPaths.Add(existingPath);
+            }
+            else
+            {
+                // Create a record for a newly associated alert.
+                var newPath = new AttackPath
+                {
+                    IncidentId = incidentId,
+                    AttackStage = currentAlert.Event,
+                    MITRETechnique = currentAlert.MITRETechnique,
+
+                    PreviousNode = i > 0
+                        ? alerts[i - 1].Event
+                        : null,
+
+                    NextNode = i < alerts.Count - 1
+                        ? alerts[i + 1].Event
+                        : null,
+
+                    Sequence = i + 1,
+                    ConfidenceScore = null
+                };
+
+                attackPaths.Add(newPath);
+            }
         }
 
-        _context.AttackPaths.AddRange(attackPaths);
+        // Remove obsolete attack-path records.
+        if (existingPaths.Count > alerts.Count)
+        {
+            var obsoletePaths = existingPaths
+                .Skip(alerts.Count)
+                .ToList();
+
+            _context.AttackPaths.RemoveRange(obsoletePaths);
+        }
+
+        // Add only newly created records.
+        var newPaths = attackPaths
+            .Where(p => p.AttackPathId == 0)
+            .ToList();
+
+        _context.AttackPaths.AddRange(newPaths);
 
         await _context.SaveChangesAsync();
 
