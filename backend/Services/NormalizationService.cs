@@ -1,3 +1,4 @@
+
 using backend.Data;
 using backend.Models;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,16 @@ public class NormalizationService
             alert.Description ?? ""
         );
 
+        // Identify the MITRE ATT&CK technique.
+        var mitreTechnique = _mitreMappingService.MapTechnique(
+            alert.EventType,
+            alert.Title,
+            alert.Description
+        );
+
+        // Identify the corresponding MITRE ATT&CK tactic.
+        var mitreTactic = _mitreMappingService.MapTactic(mitreTechnique);
+
         var normalizedAlert = new NormalizedAlert
         {
             AlertId = alert.AlertId,
@@ -57,11 +68,8 @@ public class NormalizationService
 
             Severity = NormalizeSeverity(alert.Severity),
 
-            MITRETechnique = _mitreMappingService.MapTechnique(
-                alert.EventType,
-                alert.Title,
-                alert.Description
-            ),
+            MITRETechnique = mitreTechnique,
+            MITRETactic = mitreTactic,
 
             Status = string.IsNullOrWhiteSpace(alert.Status)
                 ? "New"

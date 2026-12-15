@@ -22,6 +22,8 @@ public class NormalizedAlert
 
     public string? MITRETechnique { get; set; }
 
+    public string? MITRETactic { get; set; }
+
     public string Status { get; set; } = "New";
 
     // Incident correlation

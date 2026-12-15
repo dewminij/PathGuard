@@ -147,6 +147,9 @@ namespace backend.Migrations
                     b.Property<int>("IncidentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("MITRETactic")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("MITRETechnique")
                         .HasColumnType("nvarchar(max)");
 
@@ -274,6 +277,9 @@ namespace backend.Migrations
 
                     b.Property<int?>("IncidentId")
                         .HasColumnType("int");
+
+                    b.Property<string>("MITRETactic")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("MITRETechnique")
                         .HasColumnType("nvarchar(max)");

@@ -1,4 +1,3 @@
-
 namespace backend.Services;
 
 public class MitreMappingService
@@ -62,5 +61,21 @@ public class MitreMappingService
 
         // No sufficiently specific matching rule found.
         return null;
+    }
+
+    public string? MapTactic(string? techniqueId)
+    {
+        return techniqueId switch
+        {
+            "T1110" => "Credential Access",
+            "T1059.001" => "Execution",
+            "T1059.003" => "Execution",
+            "T1046" => "Discovery",
+            "T1003" => "Credential Access",
+            "T1566" => "Initial Access",
+
+            // No matching technique.
+            _ => null
+        };
     }
 }

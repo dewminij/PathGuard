@@ -10,6 +10,8 @@ public class AttackPath
 
     public string? MITRETechnique { get; set; }
 
+    public string? MITRETactic { get; set; }
+
     public string? PreviousNode { get; set; }
 
     public string? NextNode { get; set; }

@@ -52,8 +52,8 @@ public class AttackPathService
                 var existingPath = existingPaths[i];
 
                 existingPath.AttackStage = currentAlert.Event;
-                existingPath.MITRETechnique =
-                    currentAlert.MITRETechnique;
+                existingPath.MITRETechnique = currentAlert.MITRETechnique;              
+                existingPath.MITRETactic = currentAlert.MITRETactic;
 
                 existingPath.PreviousNode = i > 0
                     ? alerts[i - 1].Event
@@ -75,6 +75,7 @@ public class AttackPathService
                     IncidentId = incidentId,
                     AttackStage = currentAlert.Event,
                     MITRETechnique = currentAlert.MITRETechnique,
+                    MITRETactic = currentAlert.MITRETactic,
 
                     PreviousNode = i > 0
                         ? alerts[i - 1].Event

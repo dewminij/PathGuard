@@ -51,12 +51,14 @@ public class NormalizationServiceTests
         // Assert
         Assert.NotNull(result);
         Assert.Equal("T1059.001", result.MITRETechnique);
+        Assert.Equal("Execution", result.MITRETactic);
 
         var savedAlert = await context.NormalizedAlerts
             .FirstOrDefaultAsync(a => a.AlertId == alert.AlertId);
 
         Assert.NotNull(savedAlert);
         Assert.Equal("T1059.001", savedAlert.MITRETechnique);
+        Assert.Equal("Execution", savedAlert.MITRETactic);
     }
 
     [Fact]
@@ -94,12 +96,14 @@ public class NormalizationServiceTests
         // Assert
         Assert.NotNull(result);
         Assert.Null(result.MITRETechnique);
+        Assert.Null(result.MITRETactic);
 
         var savedAlert = await context.NormalizedAlerts
             .FirstOrDefaultAsync(a => a.AlertId == alert.AlertId);
 
         Assert.NotNull(savedAlert);
         Assert.Null(savedAlert.MITRETechnique);
+        Assert.Null(savedAlert.MITRETactic);
     }
 
     [Fact]
